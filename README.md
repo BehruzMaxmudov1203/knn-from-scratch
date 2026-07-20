@@ -1,7 +1,6 @@
 # 🩺 K-Nearest Neighbors (KNN) from Scratch in Python
 
 [![Python Version](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Libraries](https://img.shields.io/badge/dependencies-numpy%20%7C%20matplotlib%20%7C%20scikit--learn-green.svg)](#)
 
 This project features a clean, modular implementation of the **K-Nearest Neighbors (KNN)** classification algorithm from scratch in Python (without using scikit-learn's models). The codebase is structured into clear packages, trained on classic datasets (such as Breast Cancer), and analyzed using various distance metrics and neighbor parameters ($K$).
@@ -107,7 +106,3 @@ The performance of our custom KNN algorithm on the Breast Cancer dataset:
 | **Prediction Time** | `~0.18 seconds` |
 
 This algorithm runs with identical accuracy compared to standard library models while maintaining zero external package dependency for modeling logic.
-
-## 🛡 License
-
-This project is licensed under the [MIT](LICENSE) License.
