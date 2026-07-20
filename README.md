@@ -6,8 +6,6 @@
 
 This project features a clean, modular implementation of the **K-Nearest Neighbors (KNN)** classification algorithm from scratch in Python (without using scikit-learn's models). The codebase is structured into clear packages, trained on classic datasets (such as Breast Cancer), and analyzed using various distance metrics and neighbor parameters ($K$).
 
----
-
 ## 📁 Project Structure
 
 The project is structured logically into dedicated modules and packages to ensure maintainability and extension:
@@ -37,8 +35,6 @@ KNN/
 └── .gitignore                # Files excluded from git tracking
 ```
 
----
-
 ## 🚀 Getting Started
 
 ### 1. Clone the repository and create a virtual environment:
@@ -59,8 +55,6 @@ pip install -r requirements.txt
 ```bash
 python main.py
 ```
-
----
 
 ## 📊 Results & Visualizations
 
@@ -100,8 +94,6 @@ Detailed counts of true vs. predicted classes ($K=5$ and Euclidean distance):
   <img src="reports/confusion_matrix.png" width="70%" alt="Confusion Matrix" />
 </p>
 
----
-
 ## 📝 Performance Summary
 
 The performance of our custom KNN algorithm on the Breast Cancer dataset:
@@ -115,8 +107,6 @@ The performance of our custom KNN algorithm on the Breast Cancer dataset:
 | **Prediction Time** | `~0.18 seconds` |
 
 This algorithm runs with identical accuracy compared to standard library models while maintaining zero external package dependency for modeling logic.
-
----
 
 ## 🛡 License
 
