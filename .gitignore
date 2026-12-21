@@ -154,3 +154,9 @@ data.csv
 *.xlsx
 *.json
 !requirements.txt
+
+# Linters and tooling
+.ruff_cache/
+
+# The committed results of `python main.py` (all other JSON files stay ignored)
+!reports/metrics.json
