@@ -111,7 +111,8 @@ def parse_args(argv=None):
     parser.add_argument('--dataset', choices=DATASET_CHOICES, default=config.DATASET_NAME,
                         help=f"dataset to use (default: {config.DATASET_NAME})")
     parser.add_argument('--output-dir', default=config.REPORTS_DIR,
-                        help=f"directory for metrics.json and plots (default: {config.REPORTS_DIR})")
+                        help="directory for metrics.json and plots "
+                             f"(default: {config.REPORTS_DIR})")
     parser.add_argument('--no-plots', action='store_true', help='skip plotting')
     parser.add_argument('--show', action='store_true', help='display the plots in a window')
     return parser.parse_args(argv)
@@ -139,7 +140,7 @@ def main(argv=None):
 
     print("\n   Class distribution:")
     _, counts = np.unique(y, return_counts=True)
-    for name, count in zip(class_names, counts):
+    for name, count in zip(class_names, counts, strict=True):
         print(f"      {name}: {count}")
 
     # 2. Train/test split (the test set is set aside until step 6)
@@ -223,7 +224,7 @@ def main(argv=None):
         'source': 'scikit-learn bundled dataset (sklearn.datasets)',
         'n_samples': int(X.shape[0]),
         'n_features': int(X.shape[1]),
-        'class_counts': {name: int(c) for name, c in zip(class_names, counts)},
+        'class_counts': {name: int(c) for name, c in zip(class_names, counts, strict=True)},
     }
     split_info = {
         'method': 'random permutation (not stratified)',

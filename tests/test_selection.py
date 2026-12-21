@@ -57,7 +57,7 @@ def test_scaler_is_fitted_on_training_folds_only(iris_split, monkeypatch):
     cross_validate_knn(X_train, y_train, k=3, cv=splits)
 
     assert len(fitted_on) == len(splits)
-    for X_fit, (train_idx, val_idx) in zip(fitted_on, splits):
+    for X_fit, (train_idx, _) in zip(fitted_on, splits, strict=True):
         np.testing.assert_array_equal(X_fit, X_train[train_idx])
         assert len(X_fit) == len(train_idx) < len(X_train)
 

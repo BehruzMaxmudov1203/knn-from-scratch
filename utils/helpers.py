@@ -125,7 +125,7 @@ def confusion_matrix(y_true, y_pred, labels=None):
     labels = np.asarray(labels)
     index = {label: i for i, label in enumerate(labels.tolist())}
     cm = np.zeros((len(labels), len(labels)), dtype=int)
-    for true, pred in zip(y_true.tolist(), y_pred.tolist()):
+    for true, pred in zip(y_true.tolist(), y_pred.tolist(), strict=True):
         cm[index[true], index[pred]] += 1
     return cm, labels
 
