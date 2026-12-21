@@ -6,6 +6,8 @@ in memory-bounded chunks of query rows. The ``k`` nearest neighbours of every
 query are selected with :func:`numpy.argpartition`.
 """
 
+import numbers
+
 import numpy as np
 
 SUPPORTED_METRICS = ("euclidean", "manhattan", "minkowski", "cosine")
@@ -23,7 +25,8 @@ class KNN:
     Parameters
     ----------
     k : int, default=5
-        Number of neighbours used for voting.
+        Number of neighbours used for voting. Must be a positive integer and
+        must not exceed the number of training samples.
     metric : {'euclidean', 'manhattan', 'minkowski', 'cosine'}, default='euclidean'
         Distance function. ``'cosine'`` uses ``1 - cos(x, y)``.
     weights : {'uniform', 'distance'}, default='uniform'
@@ -57,6 +60,27 @@ class KNN:
         self.p = p
         self.X_train = None
         self.y_train = None
+        self._validate_params()
+
+    def _validate_params(self):
+        """Raise ``ValueError`` for invalid hyperparameters.
+
+        Called from ``__init__`` and again from :meth:`fit`, so attributes
+        changed after construction are checked as well.
+        """
+        k, p = self.k, self.p
+        if isinstance(k, bool) or not isinstance(k, numbers.Integral) or k < 1:
+            raise ValueError(f"k must be a positive integer, got {k!r}")
+        if self.metric not in SUPPORTED_METRICS:
+            raise ValueError(
+                f"Unknown metric {self.metric!r}; expected one of {SUPPORTED_METRICS}"
+            )
+        if self.weights not in SUPPORTED_WEIGHTS:
+            raise ValueError(
+                f"Unknown weights {self.weights!r}; expected one of {SUPPORTED_WEIGHTS}"
+            )
+        if isinstance(p, bool) or not isinstance(p, numbers.Real) or p < 1:
+            raise ValueError(f"p must be a real number >= 1, got {p!r}")
 
     # ------------------------------------------------------------------ #
     # Fitting
@@ -73,8 +97,20 @@ class KNN:
         -------
         self : KNN
         """
-        X = np.asarray(X, dtype=float)
+        self._validate_params()
+        X = _as_2d_float_array(X, "X")
         y = np.asarray(y)
+        if y.ndim != 1:
+            raise ValueError(f"y must be one-dimensional, got shape {y.shape}")
+        if X.shape[0] != y.shape[0]:
+            raise ValueError(
+                f"X and y have inconsistent lengths: {X.shape[0]} != {y.shape[0]}"
+            )
+        if self.k > X.shape[0]:
+            raise ValueError(
+                f"k={self.k} is larger than the number of training samples "
+                f"({X.shape[0]})"
+            )
 
         self.X_train = X
         self.y_train = y
@@ -87,8 +123,21 @@ class KNN:
     # ------------------------------------------------------------------ #
     # Distances and neighbours
     # ------------------------------------------------------------------ #
+    def _check_is_fitted(self):
+        if self.X_train is None or self.y_train is None:
+            raise RuntimeError(
+                "This KNN instance is not fitted yet; call fit(X, y) first."
+            )
+
     def _validate_query(self, X):
-        return np.asarray(X, dtype=float)
+        self._check_is_fitted()
+        X = _as_2d_float_array(X, "X")
+        if X.shape[1] != self.n_features_in_:
+            raise ValueError(
+                f"X has {X.shape[1]} features, but KNN was fitted with "
+                f"{self.n_features_in_} features"
+            )
+        return X
 
     def _pairwise_distances(self, X):
         """Distances between every row of ``X`` and every training sample.
@@ -199,6 +248,10 @@ class KNN:
         """Mean accuracy of :meth:`predict` on ``(X, y)``."""
         y = np.asarray(y)
         y_pred = self.predict(X)
+        if y.shape != y_pred.shape:
+            raise ValueError(
+                f"y has shape {y.shape}, expected {y_pred.shape}"
+            )
         return float(np.mean(y_pred == y))
 
     def __repr__(self):
@@ -207,3 +260,16 @@ class KNN:
             f"weights={self.weights!r}, p={self.p})"
         )
 
+
+def _as_2d_float_array(X, name):
+    X = np.asarray(X, dtype=float)
+    if X.ndim != 2:
+        raise ValueError(
+            f"{name} must be a 2-D array of shape (n_samples, n_features), "
+            f"got shape {X.shape}"
+        )
+    if X.shape[0] == 0:
+        raise ValueError(f"{name} must contain at least one sample")
+    if not np.all(np.isfinite(X)):
+        raise ValueError(f"{name} contains NaN or infinite values")
+    return X
