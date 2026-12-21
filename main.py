@@ -11,9 +11,12 @@ Evaluation protocol
 4. Write every reported number to ``reports/metrics.json``.
 """
 
+import argparse
 import json
+import logging
 import os
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 import config
@@ -34,6 +37,8 @@ from visualization.plotter import (
     plot_metrics_comparison,
     plot_scatter_2d,
 )
+
+DATASET_CHOICES = ('breast_cancer', 'digits', 'iris', 'wine')
 
 
 def _round(value, ndigits=6):
@@ -101,15 +106,32 @@ def build_metrics_report(dataset_info, split_info, selection, reference_cv, base
     }
 
 
-def main():
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument('--dataset', choices=DATASET_CHOICES, default=config.DATASET_NAME,
+                        help=f"dataset to use (default: {config.DATASET_NAME})")
+    parser.add_argument('--output-dir', default=config.REPORTS_DIR,
+                        help=f"directory for metrics.json and plots (default: {config.REPORTS_DIR})")
+    parser.add_argument('--no-plots', action='store_true', help='skip plotting')
+    parser.add_argument('--show', action='store_true', help='display the plots in a window')
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
     """Run the full pipeline and return the metrics report."""
+    args = parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format='   %(message)s')
+    dataset_name = args.dataset
+    output_dir = args.output_dir
+    os.makedirs(output_dir, exist_ok=True)
+
     print("=" * 60)
-    print(f"KNN FROM SCRATCH - {config.DATASET_NAME.upper()} DATASET")
+    print(f"KNN FROM SCRATCH - {dataset_name.upper()} DATASET")
     print("=" * 60)
 
     # 1. Load data
-    print(f"\n1. Loading data ({config.DATASET_NAME})...")
-    X, y, class_names = get_dataset(config.DATASET_NAME)
+    print(f"\n1. Loading data ({dataset_name})...")
+    X, y, class_names = get_dataset(dataset_name)
     class_names = [str(c) for c in class_names]
     print(f"   Features: {X.shape[1]}")
     print(f"   Samples:  {X.shape[0]}")
@@ -197,7 +219,7 @@ def main():
 
     # 7. Metrics file
     dataset_info = {
-        'name': config.DATASET_NAME,
+        'name': dataset_name,
         'source': 'scikit-learn bundled dataset (sklearn.datasets)',
         'n_samples': int(X.shape[0]),
         'n_features': int(X.shape[1]),
@@ -212,22 +234,40 @@ def main():
     }
     report = build_metrics_report(dataset_info, split_info, selection, reference_cv,
                                   baseline, results, class_names)
-    metrics_path = os.path.join(config.REPORTS_DIR, config.METRICS_FILE)
+    metrics_path = os.path.join(output_dir, config.METRICS_FILE)
     with open(metrics_path, 'w', encoding='utf-8') as f:
         json.dump(report, f, indent=2)
         f.write('\n')
     print(f"\n7. Metrics written to {metrics_path}")
 
     # 8. Plots
-    print("\n8. Plotting...")
-    name = config.DATASET_NAME.upper()
-    plot_data_distribution(y, class_names, title=f'{name} - Class distribution')
-    plot_scatter_2d(X, y, class_names, title=f'{name} - First two features',
-                    feature1=0, feature2=1)
-    plot_elbow_method(curve, title=f"Accuracy vs k ({best['metric']}, {best['weights']}) - {name}")
-    plot_confusion_matrix(cm, class_names, title=f'Confusion matrix (test set) - {name}')
-    plot_metrics_comparison(metrics_results,
-                            title=f"CV accuracy by metric (k={best['k']}) - {name}")
+    if args.no_plots:
+        print("\n8. Plotting skipped (--no-plots).")
+    else:
+        print(f"\n8. Plotting to {output_dir}/ ...")
+        name = dataset_name.upper()
+
+        def out(filename):
+            return os.path.join(output_dir, filename)
+
+        figures = [
+            plot_data_distribution(y, class_names, title=f'{name} - Class distribution',
+                                   save_path=out('data_distribution.png')),
+            plot_scatter_2d(X, y, class_names, title=f'{name} - First two features',
+                            feature1=0, feature2=1, save_path=out('scatter_2d.png')),
+            plot_elbow_method(curve,
+                              title=f"Accuracy vs k ({best['metric']}, {best['weights']}) - {name}",
+                              save_path=out('elbow_method.png')),
+            plot_confusion_matrix(cm, class_names, title=f'Confusion matrix (test set) - {name}',
+                                  save_path=out('confusion_matrix.png')),
+            plot_metrics_comparison(
+                metrics_results, title=f"CV accuracy by metric (k={best['k']}) - {name}",
+                ylabel='Mean CV accuracy (training set)', save_path=out('metrics_comparison.png')),
+        ]
+        if args.show:
+            plt.show()
+        for fig in figures:
+            plt.close(fig)
 
     print("\n" + "=" * 60)
     print("SUMMARY")
