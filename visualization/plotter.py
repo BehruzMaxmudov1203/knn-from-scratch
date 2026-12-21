@@ -13,8 +13,12 @@ def plot_elbow_method(k_results, title='K qiymatiga bog\'liqlik'):
     plt.figure(figsize=(10, 6))
     plt.plot(k_results['k_values'], k_results['train_accs'],
              'bo-', label='Train', linewidth=2, markersize=8)
-    plt.plot(k_results['k_values'], k_results['test_accs'],
-             'ro-', label='Test', linewidth=2, markersize=8)
+    if 'cv_means' in k_results:
+        plt.plot(k_results['k_values'], k_results['cv_means'],
+                 'ro-', label='Cross-validation (mean)', linewidth=2, markersize=8)
+    else:
+        plt.plot(k_results['k_values'], k_results['test_accs'],
+                 'ro-', label='Test', linewidth=2, markersize=8)
 
     plt.xlabel('K qiymati', fontsize=12)
     plt.ylabel('Aniqlik', fontsize=12)
