@@ -1,7 +1,7 @@
 import numpy as np
 import config
 from utils.data_loader import get_dataset
-from utils.helpers import train_test_split_custom, standardize_custom
+from utils.helpers import train_test_split_custom, StandardScaler
 from models.train import train_and_evaluate, compare_metrics, find_best_k
 from visualization.plotter import (
     plot_elbow_method,
@@ -43,8 +43,11 @@ def main():
     # 3. Normalizatsiya
     print("\n3. Normalizatsiya...")
     if config.USE_STANDARDIZATION:
-        X_train_scaled = standardize_custom(X_train)
-        X_test_scaled = standardize_custom(X_test)
+        # Statistics come from the training set only; the test set is
+        # transformed with them (no test-set information leaks into scaling).
+        scaler = StandardScaler().fit(X_train)
+        X_train_scaled = scaler.transform(X_train)
+        X_test_scaled = scaler.transform(X_test)
         print("   Normalizatsiya qilindi (Standardization)!")
     else:
         X_train_scaled = X_train
