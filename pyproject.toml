@@ -12,3 +12,6 @@ select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.coverage.run]
 source = ["models", "utils", "visualization", "main", "config"]
+
+[tool.coverage.report]
+fail_under = 80
