@@ -1,8 +1,19 @@
 from .data_loader import get_dataset
 from .helpers import (
-    train_test_split_custom,
-    standardize_custom,
-    minmax_scale_custom,
+    StandardScaler,
+    accuracy_per_class,
     confusion_matrix,
-    accuracy_per_class
+    minmax_scale_custom,
+    standardize_custom,
+    train_test_split_custom,
 )
+
+__all__ = [
+    "StandardScaler",
+    "accuracy_per_class",
+    "confusion_matrix",
+    "get_dataset",
+    "minmax_scale_custom",
+    "standardize_custom",
+    "train_test_split_custom",
+]
